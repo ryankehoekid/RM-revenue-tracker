@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ryan Martin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #f1f3f4;
+    --bg-dash: #1f2326;
+    --bg-card: #2a2f33;
+    --bg-card-2: #e8eaed;
+    --accent: #34a853;
+    --accent-soft: rgba(52,168,83,0.12);
+    --text-light: #ffffff;
+    --text-dim: #9aa0a6;
+    --text-dark: #202124;
+    --border: #3c4043;
+    --shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Roboto', 'Inter', system-ui, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-dark);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34a853, #1e8e3e);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #202124;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-share { background: #e8f0fe; color: #1a73e8; }
+  .btn-share:hover { background: #d2e3fc; }
+  .btn-edit { background: #1a73e8; color: #fff; }
+  .btn-edit:hover { background: #1765c8; }
+
+  .dashboard {
+    background: var(--bg-dash);
+    margin: 0;
+    min-height: calc(100vh - 64px);
+    padding-bottom: 80px;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 20px 0 0;
+    border-bottom: 1px solid #2c3034;
+  }
+
+  .tab {
+    color: var(--text-dim);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 4px;
+    cursor: pointer;
+    position: relative;
+    text-decoration: none;
+    transition: color .15s ease;
+  }
+  .tab:hover { color: #c9cdd1; }
+  .tab.active { color: var(--accent); }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .date-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 60px 24px 24px;
+  }
+
+  .date-pill {
+    background: #2c3034;
+    border: 1px solid #3c4043;
+    color: #e8eaed;
+    padding: 14px 22px;
+    border-radius: 6px;
+    min-width: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .date-pill:hover { border-color: #5f6368; }
+  .date-pill .caret {
+    color: var(--text-dim);
+    font-size: 10px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1080px;
+    margin: 40px auto 0;
+    padding: 0 24px;
+    gap: 28px;
+  }
+
+  .metric {
+    text-align: center;
+  }
+
+  .metric-label {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 24px;
+    margin-bottom: 14px;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .metric-card {
+    background: linear-gradient(180deg, #f1f3f4 0%, #dadce0 100%);
+    border-radius: 8px;
+    padding: 56px 24px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(52,168,83,0.10), transparent 60%);
+    pointer-events: none;
+  }
+  .metric-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+  }
+
+  .metric-value {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 64px;
+    color: #202124;
+    letter-spacing: -1.5px;
+    line-height: 1;
+  }
+
+  .metric-value .currency {
+    font-size: 38px;
+    vertical-align: top;
+    margin-right: 4px;
+    color: #5f6368;
+    font-weight: 600;
+  }
+
+  .metric-sub {
+    margin-top: 14px;
+    color: #5f6368;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+
+  .metric-trend {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(52,168,83,0.15);
+    color: #1e8e3e;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: #5f6368;
+    font-size: 12px;
+    margin-top: 64px;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 720px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .tabs { gap: 24px; }
+    .metric-value { font-size: 48px; }
+    .metric-value .currency { font-size: 28px; }
+    .date-pill { min-width: 0; width: 100%; max-width: 360px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <div class="brand-title">Ryan Martin Dashboard</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-share">Share</button>
+      <button class="btn btn-edit">Edit</button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <nav class="tabs">
+      <a class="tab active" href="#">CEO Dashboard</a>
+      <a class="tab" href="#">Closer Report</a>
+      <a class="tab" href="#">Setter Report</a>
+    </nav>
+
+    <div class="date-wrap">
+      <div class="date-pill">
+        <span>1 Apr 2026 – 30 Apr 2026</span>
+        <span class="caret">&#9660;</span>
+      </div>
+    </div>
+
+    <section class="cards-grid">
+      <div class="metric">
+        <div class="metric-label">Cash Collected</div>
+        <div class="metric-card">
+          <div class="metric-value"><span class="currency">$</span><span id="cashValue">0</span>K</div>
+          <div class="metric-sub">April 2026</div>
+          <div class="metric-trend">&#9650; Tracking on pace</div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">Revenue Generated</div>
+        <div class="metric-card">
+          <div class="metric-value"><span class="currency">$</span><span id="revValue">0</span>K</div>
+          <div class="metric-sub">April 2026</div>
+          <div class="metric-trend">&#9650; Tracking on pace</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Last refreshed 19 May 2026 · Source: internal CRM</div>
+  </main>
+
+<script>
+  function animateNumber(el, target, decimals, duration) {
+    const start = performance.now();
+    const from = 0;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = from + (target - from) * eased;
+      el.textContent = v.toFixed(decimals);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toFixed(decimals);
+    }
+    requestAnimationFrame(tick);
+  }
+  animateNumber(document.getElementById('cashValue'), 19, 0, 1100);
+  animateNumber(document.getElementById('revValue'), 39.561, 3, 1300);
+</script>
+</body>
+</html>
